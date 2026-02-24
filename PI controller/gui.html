@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP32 Motor Control</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+
+<body>
+  <h2>ESP32 DC Motor Control</h2>
+
+  <p>RPM: <span id="rpm">---</span></p>
+
+  <label>Kp:</label>
+  <input type="number" id="kp" step="0.01" value="0.10">
+  <button onclick="setKp()">Set Kp</button>
+
+  <br><br>
+
+  <label>Ki:</label>
+  <input type="number" id="ki" step="0.01" value="0.08">
+  <button onclick="setKi()">Set Ki</button>
+
+  <script>
+    const client = mqtt.connect("ws://192.168.15.151:9001");
+
+    client.on("connect", function () {
+      console.log("Connected to MQTT");
+      client.subscribe("esp32/motor/rpm");
+    });
+
+    client.on("message", function (topic, message) {
+      if (topic === "esp32/motor/rpm") {
+        document.getElementById("rpm").innerText = message.toString();
+      }
+    });
+
+    function setKp() {
+      const kp = document.getElementById("kp").value;
+      client.publish("esp32/motor/kp", kp);
+    }
+
+    function setKi() {
+      const ki = document.getElementById("ki").value;
+      client.publish("esp32/motor/ki", ki);
+    }
+  </script>
+</body>
+</html>
+
