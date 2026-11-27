@@ -1,5 +1,24 @@
 #include "com.h"
 
+void initWiFi() {
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.println(F("Connecting to WiFi.."));
+  }
+  Serial.print(F("Connected. ESP32 IP: "));
+  Serial.println(WiFi.localIP());
+}
+
+void subscribeTopics() {
+  client.publish(topic, "Hi, I'm ESP32 ^^");
+  client.subscribe(topic);
+  client.subscribe("esp32/motor/kp");
+  client.subscribe("esp32/motor/ki");
+  client.subscribe("esp32/motor/kd");
+  client.subscribe("esp32/motor/setpoint/cmd");
+}
+
 void connectMQTT () {
   client.setServer(mqtt_server, mqtt_port);
   client.setCallback(callback);
@@ -17,6 +36,7 @@ void connectMQTT () {
       delay(2000);
     }
   }
+  subscribeTopics();
 }
 
 void callback(char* topic, byte* payload, unsigned int length) {

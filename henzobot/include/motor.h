@@ -7,6 +7,9 @@
 
 constexpr uint8_t ENCODER_PIN = 32;
 constexpr uint8_t MOTOR_DC_PIN = 25;
+constexpr uint8_t HBRIDGE_ENABLE_PIN = 27;
+constexpr uint16_t MAX_PULSES_PER_INTERVAL = 43;
+constexpr double SETPOINT_DEADBAND = 5.0;
 
 // PID controller
 extern volatile uint8_t counter;
@@ -17,6 +20,10 @@ extern WiFiClient espClient;
 extern PubSubClient client;
 extern PID myPID;
 
+// Spinlock for thread-safe ISR counter access on ESP32
+extern portMUX_TYPE timerMux;
+
 uint16_t getRPM (const uint16_t interval);
+void updateMotorControl();
 
 #endif

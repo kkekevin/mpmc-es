@@ -5,7 +5,9 @@
 #include "motor.h"
 #include "certs.h"
 
-void connectMQTT ();
+void initWiFi();
+void connectMQTT();
+void subscribeTopics();
 void callback (char* topic, byte* payload, unsigned int length);
 void publishTelemetry(const uint16_t interval);
 
