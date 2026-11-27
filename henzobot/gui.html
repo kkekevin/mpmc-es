@@ -3,1068 +3,1034 @@
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESP32 Motor Control Dashboard</title>
+    <title>ESP32 Motor Control Dashboard</title>
 
-<!-- MQTT CLIENT -->
+    <!-- MQTT CLIENT -->
 
-<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 
-<!-- CHART.JS -->
+    <!-- CHART.JS -->
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            padding: 30px;
+        }
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #0b1120;
-    color: #e5e7eb;
-    padding: 30px;
-}
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
 
-.container {
-    max-width: 1250px;
-    margin: auto;
-}
+        /* HEADER */
 
-/* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
 
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-    gap: 15px;
-}
+        header h1 {
+            font-size: 27px;
+            color: #ffffff;
+        }
 
-header h1 {
-    font-size: 27px;
-    color: #ffffff;
-}
+        header p {
+            color: #94a3b8;
+            margin-top: 7px;
+        }
 
-header p {
-    color: #94a3b8;
-    margin-top: 7px;
-}
+        .status {
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
 
-.status {
-    padding: 10px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: bold;
-}
+        .connected {
+            background: #064e3b;
+            color: #6ee7b7;
+        }
 
-.connected {
-    background: #064e3b;
-    color: #6ee7b7;
-}
+        .disconnected {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
 
-.disconnected {
-    background: #7f1d1d;
-    color: #fca5a5;
-}
+        /* CARDS */
 
-/* CARDS */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-bottom: 20px;
-}
+        .card {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 15px;
+            padding: 23px;
+        }
 
-.card {
-    background: #172033;
-    border: 1px solid #263449;
-    border-radius: 15px;
-    padding: 23px;
-}
+        .card h3 {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            font-weight: normal;
+        }
 
-.card h3 {
-    font-size: 14px;
-    color: #94a3b8;
-    margin-bottom: 15px;
-    font-weight: normal;
-}
+        .value {
+            font-size: 35px;
+            font-weight: bold;
+            color: white;
+        }
 
-.value {
-    font-size: 35px;
-    font-weight: bold;
-    color: white;
-}
+        .unit {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-left: 5px;
+        }
 
-.unit {
-    font-size: 14px;
-    color: #94a3b8;
-    margin-left: 5px;
-}
+        /* SLIDER */
 
-/* SLIDER */
+        .slider-card {
+            margin-bottom: 20px;
+        }
 
-.slider-card {
-    margin-bottom: 20px;
-}
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
 
-.slider-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 22px;
-}
+        .slider-value {
+            font-size: 30px;
+            color: #38bdf8;
+            font-weight: bold;
+        }
 
-.slider-value {
-    font-size: 30px;
-    color: #38bdf8;
-    font-weight: bold;
-}
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #38bdf8;
+        }
 
-input[type="range"] {
-    width: 100%;
-    cursor: pointer;
-    accent-color: #38bdf8;
-}
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 12px;
+        }
 
-.slider-labels {
-    display: flex;
-    justify-content: space-between;
-    color: #94a3b8;
-    font-size: 12px;
-    margin-top: 12px;
-}
+        /* CHART */
 
-/* CHART */
+        .chart-card {
+            margin-bottom: 20px;
+        }
 
-.chart-card {
-    margin-bottom: 20px;
-}
+        .chart-container {
+            position: relative;
+            height: 380px;
+            width: 100%;
+        }
 
-.chart-container {
-    position: relative;
-    height: 380px;
-    width: 100%;
-}
+        /* PID */
 
-/* PID */
+        .pid-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
 
-.pid-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-top: 15px;
-}
+        .pid-control label {
+            display: block;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
 
-.pid-control label {
-    display: block;
-    color: #94a3b8;
-    margin-bottom: 8px;
-    font-size: 13px;
-}
+        .pid-control input {
+            width: 100%;
+            background: #0b1120;
+            border: 1px solid #334155;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
 
-.pid-control input {
-    width: 100%;
-    background: #0b1120;
-    border: 1px solid #334155;
-    color: white;
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 15px;
-    outline: none;
-}
+        .pid-control input:focus {
+            border-color: #38bdf8;
+        }
 
-.pid-control input:focus {
-    border-color: #38bdf8;
-}
+        button {
+            margin-top: 18px;
+            background: #0284c7;
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
 
-button {
-    margin-top: 18px;
-    background: #0284c7;
-    border: none;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-}
+        button:hover {
+            background: #0369a1;
+        }
 
-button:hover {
-    background: #0369a1;
-}
+        button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
 
-button:disabled {
-    background: #475569;
-    cursor: not-allowed;
-}
+        /* FOOTER */
 
-/* FOOTER */
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 25px;
+        }
 
-footer {
-    text-align: center;
-    color: #64748b;
-    font-size: 12px;
-    margin-top: 25px;
-}
+        @media(max-width: 800px) {
 
-@media(max-width: 800px) {
+            body {
+                padding: 15px;
+            }
 
-    body {
-        padding: 15px;
-    }
+            .grid {
+                grid-template-columns: 1fr;
+            }
 
-    .grid {
-        grid-template-columns: 1fr;
-    }
+            .pid-grid {
+                grid-template-columns: 1fr;
+            }
 
-    .pid-grid {
-        grid-template-columns: 1fr;
-    }
+            .chart-container {
+                height: 300px;
+            }
 
-    .chart-container {
-        height: 300px;
-    }
-
-}
-
-</style>
+        }
+    </style>
 
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <!-- HEADER -->
+        <!-- HEADER -->
 
-    <header>
-
-        <div>
-
-            <h1>ESP32 Motor Control</h1>
-
-            <p>Real-time PID monitoring and control</p>
-
-        </div>
-
-        <div id="connectionStatus" class="status disconnected">
-
-            Connecting...
-
-        </div>
-
-    </header>
-
-
-    <!-- TELEMETRY CARDS -->
-
-    <section class="grid">
-
-        <div class="card">
-
-            <h3>MOTOR SPEED</h3>
-
-            <span id="rpm" class="value">---</span>
-
-            <span class="unit">RPM</span>
-
-        </div>
-
-
-        <div class="card">
-
-            <h3>INPUT / FEEDBACK</h3>
-
-            <span id="inputValue" class="value">---</span>
-
-            <span class="unit">/ 1023</span>
-
-        </div>
-
-
-        <div class="card">
-
-            <h3>PID OUTPUT</h3>
-
-            <span id="outputValue" class="value">---</span>
-
-            <span class="unit">/ 255 PWM</span>
-
-        </div>
-
-    </section>
-
-
-    <!-- SETPOINT SLIDER -->
-
-    <section class="card slider-card">
-
-        <div class="slider-header">
+        <header>
 
             <div>
 
-                <h3>MOTOR SETPOINT</h3>
+                <h1>ESP32 Motor Control</h1>
 
-                <p style="color:#94a3b8; font-size:13px; margin-top:6px;">
-
-                    Adjust the desired motor response
-
-                </p>
+                <p>Real-time PID monitoring and control</p>
 
             </div>
 
-            <div id="sliderValue" class="slider-value">
+            <div id="connectionStatus" class="status disconnected">
 
-                0
+                Connecting...
 
             </div>
 
-        </div>
+        </header>
 
 
-        <input
+        <!-- TELEMETRY CARDS -->
 
-            type="range"
+        <section class="grid">
 
-            id="setpointSlider"
+            <div class="card">
 
-            min="0"
+                <h3>MOTOR SPEED</h3>
 
-            max="1023"
+                <span id="rpm" class="value">---</span>
 
-            value="0"
-
-            step="1"
-
-        >
-
-        <div class="slider-labels">
-
-            <span>0</span>
-
-            <span>512</span>
-
-            <span>1023</span>
-
-        </div>
-
-    </section>
-
-
-    <!-- INPUT VS OUTPUT GRAPH -->
-
-    <section class="card chart-card">
-
-        <h3>PID PERFORMANCE - INPUT VS OUTPUT</h3>
-
-        <p style="color:#94a3b8; font-size:12px; margin-bottom:20px;">
-
-            Setpoint and feedback use the left axis.
-            PWM output uses the right axis.
-
-        </p>
-
-        <div class="chart-container">
-
-            <canvas id="motorChart"></canvas>
-
-        </div>
-
-    </section>
-
-
-    <!-- PID PARAMETERS -->
-
-    <section class="card">
-
-        <h3>PID PARAMETERS</h3>
-
-        <div class="pid-grid">
-
-            <div class="pid-control">
-
-                <label for="kp">Proportional (Kp)</label>
-
-                <input
-                    type="number"
-                    id="kp"
-                    step="0.01"
-                    min="0"
-                    value="0.1"
-                >
-
-                <button id="setKp">Update Kp</button>
+                <span class="unit">RPM</span>
 
             </div>
 
 
-            <div class="pid-control">
+            <div class="card">
 
-                <label for="ki">Integral (Ki)</label>
+                <h3>INPUT / FEEDBACK</h3>
 
-                <input
-                    type="number"
-                    id="ki"
-                    step="0.001"
-                    min="0"
-                    value="0.083"
-                >
+                <span id="inputValue" class="value">---</span>
 
-                <button id="setKi">Update Ki</button>
+                <span class="unit">/ 1023</span>
 
             </div>
 
 
-            <div class="pid-control">
+            <div class="card">
 
-                <label for="kd">Derivative (Kd)</label>
+                <h3>PID OUTPUT</h3>
 
-                <input
-                    type="number"
-                    id="kd"
-                    step="0.001"
-                    min="0"
-                    value="0"
-                >
+                <span id="outputValue" class="value">---</span>
 
-                <button id="setKd">Update Kd</button>
+                <span class="unit">/ 255 PWM</span>
 
             </div>
 
-        </div>
+        </section>
 
-    </section>
 
+        <!-- SETPOINT SLIDER -->
 
-    <footer>
+        <section class="card slider-card">
 
-        ESP32 | MQTT | PID Motor Controller
+            <div class="slider-header">
 
-    </footer>
+                <div>
 
-</div>
+                    <h3>MOTOR SETPOINT</h3>
 
+                    <p style="color:#94a3b8; font-size:13px; margin-top:6px;">
 
-<script>
+                        Adjust the desired motor response
 
-// ========================================
-// MQTT CONFIGURATION
-// ========================================
+                    </p>
 
-// Use your MQTT BROKER IP here.
+                </div>
 
-const MQTT_URL = "ws://192.168.15.151:9001";
+                <div id="sliderValue" class="slider-value">
 
-// MQTT TOPICS
+                    0
 
-const topics = {
+                </div>
 
-    setpointCommand: "esp32/motor/setpoint/cmd",
+            </div>
 
-    setpoint: "esp32/motor/setpoint",
 
-    input: "esp32/motor/input",
+            <input type="range" id="setpointSlider" min="0" max="1023" value="0" step="1">
 
-    output: "esp32/motor/output",
+            <div class="slider-labels">
 
-    rpm: "esp32/motor/rpm",
+                <span>0</span>
 
-    status: "esp32/motor/status"
+                <span>512</span>
 
-};
+                <span>1023</span>
 
+            </div>
 
-// ========================================
-// HTML ELEMENTS
-// ========================================
+        </section>
 
-const slider = document.getElementById("setpointSlider");
 
-const sliderValue = document.getElementById("sliderValue");
+        <!-- INPUT VS OUTPUT GRAPH -->
 
-const rpmElement = document.getElementById("rpm");
+        <section class="card chart-card">
 
-const inputElement = document.getElementById("inputValue");
+            <h3>PID PERFORMANCE - INPUT VS OUTPUT</h3>
 
-const outputElement = document.getElementById("outputValue");
+            <p style="color:#94a3b8; font-size:12px; margin-bottom:20px;">
 
-const connectionStatus =
-    document.getElementById("connectionStatus");
+                Setpoint and feedback use the left axis.
+                PWM output uses the right axis.
 
+            </p>
 
-// ========================================
-// TELEMETRY VARIABLES
-// ========================================
+            <div class="chart-container">
 
-const telemetry = {
+                <canvas id="motorChart"></canvas>
 
-    setpoint: 0,
+            </div>
 
-    input: 0,
+        </section>
 
-    output: 0,
 
-    rpm: 0
+        <!-- PID PARAMETERS -->
 
-};
+        <section class="card">
 
+            <h3>PID PARAMETERS</h3>
 
-// ========================================
-// CONNECTION STATUS
-// ========================================
+            <div class="pid-grid">
 
-function updateConnection(connected) {
+                <div class="pid-control">
 
-    if (connected) {
+                    <label for="kp">Proportional (Kp)</label>
 
-        connectionStatus.innerText = "MQTT Connected";
+                    <input type="number" id="kp" step="0.01" min="0" value="0.1">
 
-        connectionStatus.className = "status connected";
+                    <button id="setKp">Update Kp</button>
 
-    } else {
+                </div>
 
-        connectionStatus.innerText = "MQTT Disconnected";
 
-        connectionStatus.className = "status disconnected";
-    }
-}
+                <div class="pid-control">
 
+                    <label for="ki">Integral (Ki)</label>
 
-// ========================================
-// CHART CONFIGURATION
-// ========================================
+                    <input type="number" id="ki" step="0.001" min="0" value="0.083">
 
-const ctx = document.getElementById("motorChart");
+                    <button id="setKi">Update Ki</button>
 
-const motorChart = new Chart(ctx, {
+                </div>
 
-    type: "line",
 
-    data: {
+                <div class="pid-control">
 
-        labels: [],
+                    <label for="kd">Derivative (Kd)</label>
 
-        datasets: [
+                    <input type="number" id="kd" step="0.001" min="0" value="0">
 
-            {
+                    <button id="setKd">Update Kd</button>
 
-                label: "Setpoint",
+                </div>
 
-                data: [],
+            </div>
 
-                borderColor: "#38bdf8",
+        </section>
 
-                backgroundColor: "#38bdf8",
 
-                borderWidth: 2,
+        <footer>
 
-                pointRadius: 0,
+            ESP32 | MQTT | PID Motor Controller
 
-                tension: 0.25
+        </footer>
 
-            },
+    </div>
 
-            {
 
-                label: "Input",
+    <script>
 
-                data: [],
+        // ========================================
+        // MQTT CONFIGURATION
+        // ========================================
 
-                borderColor: "#34d399",
+        // Use your MQTT BROKER IP here.
 
-                backgroundColor: "#34d399",
+        const MQTT_URL = "ws://192.168.15.151:9001";
 
-                borderWidth: 2,
+        // MQTT TOPICS
 
-                pointRadius: 0,
+        const topics = {
 
-                tension: 0.25
+            setpointCommand: "esp32/motor/setpoint/cmd",
 
-            },
+            setpoint: "esp32/motor/setpoint",
 
-            {
+            input: "esp32/motor/input",
 
-                label: "Output (PWM)",
+            output: "esp32/motor/output",
 
-                data: [],
+            rpm: "esp32/motor/rpm",
 
-                borderColor: "#f59e0b",
+            status: "esp32/motor/status"
 
-                backgroundColor: "#f59e0b",
+        };
 
-                borderWidth: 2,
 
-                pointRadius: 0,
+        // ========================================
+        // HTML ELEMENTS
+        // ========================================
 
-                tension: 0.25,
+        const slider = document.getElementById("setpointSlider");
 
-                yAxisID: "yOutput"
+        const sliderValue = document.getElementById("sliderValue");
 
+        const rpmElement = document.getElementById("rpm");
+
+        const inputElement = document.getElementById("inputValue");
+
+        const outputElement = document.getElementById("outputValue");
+
+        const connectionStatus =
+            document.getElementById("connectionStatus");
+
+
+        // ========================================
+        // TELEMETRY VARIABLES
+        // ========================================
+
+        const telemetry = {
+
+            setpoint: 0,
+
+            input: 0,
+
+            output: 0,
+
+            rpm: 0
+
+        };
+
+
+        // ========================================
+        // CONNECTION STATUS
+        // ========================================
+
+        function updateConnection(connected) {
+
+            if (connected) {
+
+                connectionStatus.innerText = "MQTT Connected";
+
+                connectionStatus.className = "status connected";
+
+            } else {
+
+                connectionStatus.innerText = "MQTT Disconnected";
+
+                connectionStatus.className = "status disconnected";
             }
-
-        ]
-
-    },
-
-    options: {
-
-        responsive: true,
-
-        maintainAspectRatio: false,
-
-        animation: false,
-
-        interaction: {
-
-            intersect: false,
-
-            mode: "index"
-
-        },
-
-        plugins: {
-
-            legend: {
-
-                labels: {
-
-                    color: "#e5e7eb",
-
-                    padding: 20
-
-                }
-
-            }
-
-        },
-
-        scales: {
-
-            x: {
-
-                ticks: {
-
-                    color: "#94a3b8",
-
-                    maxTicksLimit: 10
-
-                },
-
-                grid: {
-
-                    color: "#263449"
-
-                }
-
-            },
-
-            y: {
-
-                min: 0,
-
-                max: 1023,
-
-                position: "left",
-
-                title: {
-
-                    display: true,
-
-                    text: "Setpoint / Input",
-
-                    color: "#94a3b8"
-
-                },
-
-                ticks: {
-
-                    color: "#94a3b8"
-
-                },
-
-                grid: {
-
-                    color: "#263449"
-
-                }
-
-            },
-
-            yOutput: {
-
-                min: 0,
-
-                max: 255,
-
-                position: "right",
-
-                title: {
-
-                    display: true,
-
-                    text: "PWM Output",
-
-                    color: "#f59e0b"
-
-                },
-
-                ticks: {
-
-                    color: "#f59e0b"
-
-                },
-
-                grid: {
-
-                    drawOnChartArea: false
-
-                }
-
-            }
-
         }
 
-    }
 
-});
+        // ========================================
+        // CHART CONFIGURATION
+        // ========================================
 
+        const ctx = document.getElementById("motorChart");
 
-// ========================================
-// ADD POINT TO GRAPH
-// ========================================
+        const motorChart = new Chart(ctx, {
 
-function updateChart() {
+            type: "line",
 
-    const timestamp = new Date().toLocaleTimeString();
+            data: {
 
-    motorChart.data.labels.push(timestamp);
+                labels: [],
 
-    motorChart.data.datasets[0].data.push(
-        telemetry.setpoint
-    );
+                datasets: [
 
-    motorChart.data.datasets[1].data.push(
-        telemetry.input
-    );
+                    {
 
-    motorChart.data.datasets[2].data.push(
-        telemetry.output
-    );
+                        label: "Setpoint",
 
-    // Keep only the last 50 samples.
+                        data: [],
 
-    if (motorChart.data.labels.length > 50) {
+                        borderColor: "#38bdf8",
 
-        motorChart.data.labels.shift();
+                        backgroundColor: "#38bdf8",
 
-        motorChart.data.datasets.forEach(dataset => {
+                        borderWidth: 2,
 
-            dataset.data.shift();
+                        pointRadius: 0,
+
+                        tension: 0.25
+
+                    },
+
+                    {
+
+                        label: "Input",
+
+                        data: [],
+
+                        borderColor: "#34d399",
+
+                        backgroundColor: "#34d399",
+
+                        borderWidth: 2,
+
+                        pointRadius: 0,
+
+                        tension: 0.25
+
+                    },
+
+                    {
+
+                        label: "Output (PWM)",
+
+                        data: [],
+
+                        borderColor: "#f59e0b",
+
+                        backgroundColor: "#f59e0b",
+
+                        borderWidth: 2,
+
+                        pointRadius: 0,
+
+                        tension: 0.25,
+
+                        yAxisID: "yOutput"
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                animation: false,
+
+                interaction: {
+
+                    intersect: false,
+
+                    mode: "index"
+
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        labels: {
+
+                            color: "#e5e7eb",
+
+                            padding: 20
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+
+                            color: "#94a3b8",
+
+                            maxTicksLimit: 10
+
+                        },
+
+                        grid: {
+
+                            color: "#263449"
+
+                        }
+
+                    },
+
+                    y: {
+
+                        min: 0,
+
+                        max: 1023,
+
+                        position: "left",
+
+                        title: {
+
+                            display: true,
+
+                            text: "Setpoint / Input",
+
+                            color: "#94a3b8"
+
+                        },
+
+                        ticks: {
+
+                            color: "#94a3b8"
+
+                        },
+
+                        grid: {
+
+                            color: "#263449"
+
+                        }
+
+                    },
+
+                    yOutput: {
+
+                        min: 0,
+
+                        max: 255,
+
+                        position: "right",
+
+                        title: {
+
+                            display: true,
+
+                            text: "PWM Output",
+
+                            color: "#f59e0b"
+
+                        },
+
+                        ticks: {
+
+                            color: "#f59e0b"
+
+                        },
+
+                        grid: {
+
+                            drawOnChartArea: false
+
+                        }
+
+                    }
+
+                }
+
+            }
 
         });
 
-    }
 
-    motorChart.update("none");
-}
+        // ========================================
+        // ADD POINT TO GRAPH
+        // ========================================
 
+        function updateChart() {
 
-// ========================================
-// MQTT CONNECTION
-// ========================================
+            const timestamp = new Date().toLocaleTimeString();
 
-const client = mqtt.connect(MQTT_URL, {
+            motorChart.data.labels.push(timestamp);
 
-    clientId: "motor-gui-" + Math.random().toString(16).slice(2, 10),
+            motorChart.data.datasets[0].data.push(
+                telemetry.setpoint
+            );
 
-    clean: true,
+            motorChart.data.datasets[1].data.push(
+                telemetry.input
+            );
 
-    reconnectPeriod: 2000,
+            motorChart.data.datasets[2].data.push(
+                telemetry.output
+            );
 
-    connectTimeout: 5000
+            // Keep only the last 50 samples.
 
-});
+            if (motorChart.data.labels.length > 50) {
 
+                motorChart.data.labels.shift();
 
-// ========================================
-// CONNECT EVENT
-// ========================================
+                motorChart.data.datasets.forEach(dataset => {
 
-client.on("connect", function() {
+                    dataset.data.shift();
 
-    console.log("Connected to MQTT broker");
+                });
 
-    updateConnection(true);
+            }
 
-    // Subscribe to motor telemetry.
-
-    client.subscribe([
-
-        topics.setpoint,
-
-        topics.input,
-
-        topics.output,
-
-        topics.rpm,
-
-        topics.status
-
-    ]);
-
-});
+            motorChart.update("none");
+        }
 
 
-// ========================================
-// DISCONNECTION EVENTS
-// ========================================
+        // ========================================
+        // MQTT CONNECTION
+        // ========================================
 
-client.on("reconnect", function() {
+        const client = mqtt.connect(MQTT_URL, {
 
-    updateConnection(false);
+            clientId: "motor-gui-" + Math.random().toString(16).slice(2, 10),
 
-});
+            clean: true,
 
-client.on("offline", function() {
+            reconnectPeriod: 2000,
 
-    updateConnection(false);
+            connectTimeout: 5000
 
-});
-
-client.on("close", function() {
-
-    updateConnection(false);
-
-});
-
-client.on("error", function(error) {
-
-    console.error("MQTT error:", error);
-
-    updateConnection(false);
-
-});
+        });
 
 
-// ========================================
-// MQTT MESSAGE HANDLER
-// ========================================
+        // ========================================
+        // CONNECT EVENT
+        // ========================================
 
-let sliderDragging = false;
+        client.on("connect", function () {
 
-let sliderTimer = null;
+            console.log("Connected to MQTT broker");
 
-client.on("message", function(topic, message) {
+            updateConnection(true);
 
-    const value = Number(message.toString());
+            // Subscribe to motor telemetry.
 
-    if (topic === topics.status) {
+            client.subscribe([
 
-        console.log("ESP32 status:", message.toString());
+                topics.setpoint,
 
-        return;
-    }
+                topics.input,
 
-    if (!Number.isFinite(value)) {
+                topics.output,
 
-        return;
-    }
+                topics.rpm,
 
-    // SETPOINT
+                topics.status
 
-    if (topic === topics.setpoint) {
+            ]);
 
-        telemetry.setpoint = value;
+        });
 
-        if (!sliderDragging && sliderTimer === null) {
 
-            slider.value = value;
+        // ========================================
+        // DISCONNECTION EVENTS
+        // ========================================
+
+        client.on("reconnect", function () {
+
+            updateConnection(false);
+
+        });
+
+        client.on("offline", function () {
+
+            updateConnection(false);
+
+        });
+
+        client.on("close", function () {
+
+            updateConnection(false);
+
+        });
+
+        client.on("error", function (error) {
+
+            console.error("MQTT error:", error);
+
+            updateConnection(false);
+
+        });
+
+
+        // ========================================
+        // MQTT MESSAGE HANDLER
+        // ========================================
+
+        let sliderDragging = false;
+
+        let sliderTimer = null;
+
+        client.on("message", function (topic, message) {
+
+            const value = Number(message.toString());
+
+            if (topic === topics.status) {
+
+                console.log("ESP32 status:", message.toString());
+
+                return;
+            }
+
+            if (!Number.isFinite(value)) {
+
+                return;
+            }
+
+            // SETPOINT
+
+            if (topic === topics.setpoint) {
+
+                telemetry.setpoint = value;
+
+                if (!sliderDragging && sliderTimer === null) {
+
+                    slider.value = value;
+
+                    sliderValue.innerText = value;
+                }
+            }
+
+            // INPUT
+
+            else if (topic === topics.input) {
+
+                telemetry.input = value;
+
+                inputElement.innerText = value.toFixed(0);
+            }
+
+            // OUTPUT
+
+            else if (topic === topics.output) {
+
+                telemetry.output = value;
+
+                outputElement.innerText = value.toFixed(0);
+
+                updateChart();
+            }
+
+            // RPM
+
+            else if (topic === topics.rpm) {
+
+                telemetry.rpm = value;
+
+                rpmElement.innerText = value.toFixed(0);
+            }
+
+        });
+
+
+        // ========================================
+        // SETPOINT SLIDER
+        // ========================================
+
+        function publishSetpoint(value) {
+
+            if (!client.connected) {
+
+                console.warn("MQTT disconnected. Setpoint not sent.");
+
+                return;
+            }
+
+            client.publish(
+
+                topics.setpointCommand,
+
+                String(value),
+
+                { retain: true }
+
+            );
+
+            console.log("New setpoint:", value);
+        }
+
+
+        // Update displayed value immediately.
+
+        slider.addEventListener("input", function () {
+
+            const value = Number(slider.value);
 
             sliderValue.innerText = value;
+
+            clearTimeout(sliderTimer);
+
+            // Short debounce to avoid excessive MQTT messages.
+
+            sliderTimer = setTimeout(function () {
+
+                publishSetpoint(value);
+
+                sliderTimer = null;
+
+            }, 80);
+
+        });
+
+
+        // Send final value when interaction finishes.
+
+        slider.addEventListener("change", function () {
+
+            clearTimeout(sliderTimer);
+
+            sliderTimer = null;
+
+            publishSetpoint(Number(slider.value));
+
+        });
+
+        slider.addEventListener("pointerdown", function () {
+
+            sliderDragging = true;
+
+        });
+
+        window.addEventListener("pointerup", function () {
+
+            sliderDragging = false;
+
+        });
+
+
+        // ========================================
+        // PID PARAMETER TRANSMISSION
+        // ========================================
+
+        function sendPID(topic, elementId) {
+
+            const value = Number(
+
+                document.getElementById(elementId).value
+
+            );
+
+            if (!Number.isFinite(value) || value < 0) {
+
+                alert("Please enter a valid non-negative PID value.");
+
+                return;
+            }
+
+            if (!client.connected) {
+
+                alert("MQTT is disconnected.");
+
+                return;
+            }
+
+            client.publish(topic, String(value));
+
+            console.log(topic, value);
         }
-    }
 
-    // INPUT
 
-    else if (topic === topics.input) {
+        // ========================================
+        // BUTTON EVENTS
+        // ========================================
 
-        telemetry.input = value;
+        document.getElementById("setKp").addEventListener(
+            "click",
+            function () {
 
-        inputElement.innerText = value.toFixed(0);
-    }
+                sendPID("esp32/motor/kp", "kp");
 
-    // OUTPUT
+            }
+        );
 
-    else if (topic === topics.output) {
 
-        telemetry.output = value;
+        document.getElementById("setKi").addEventListener(
+            "click",
+            function () {
 
-        outputElement.innerText = value.toFixed(0);
+                sendPID("esp32/motor/ki", "ki");
 
-        updateChart();
-    }
+            }
+        );
 
-    // RPM
 
-    else if (topic === topics.rpm) {
+        document.getElementById("setKd").addEventListener(
+            "click",
+            function () {
 
-        telemetry.rpm = value;
+                sendPID("esp32/motor/kd", "kd");
 
-        rpmElement.innerText = value.toFixed(0);
-    }
+            }
+        );
 
-});
-
-
-// ========================================
-// SETPOINT SLIDER
-// ========================================
-
-function publishSetpoint(value) {
-
-    if (!client.connected) {
-
-        console.warn("MQTT disconnected. Setpoint not sent.");
-
-        return;
-    }
-
-    client.publish(
-
-        topics.setpointCommand,
-
-        String(value),
-
-        { retain: true }
-
-    );
-
-    console.log("New setpoint:", value);
-}
-
-
-// Update displayed value immediately.
-
-slider.addEventListener("input", function() {
-
-    const value = Number(slider.value);
-
-    sliderValue.innerText = value;
-
-    clearTimeout(sliderTimer);
-
-    // Short debounce to avoid excessive MQTT messages.
-
-    sliderTimer = setTimeout(function() {
-
-        publishSetpoint(value);
-
-        sliderTimer = null;
-
-    }, 80);
-
-});
-
-
-// Send final value when interaction finishes.
-
-slider.addEventListener("change", function() {
-
-    clearTimeout(sliderTimer);
-
-    sliderTimer = null;
-
-    publishSetpoint(Number(slider.value));
-
-});
-
-slider.addEventListener("pointerdown", function() {
-
-    sliderDragging = true;
-
-});
-
-window.addEventListener("pointerup", function() {
-
-    sliderDragging = false;
-
-});
-
-
-// ========================================
-// PID PARAMETER TRANSMISSION
-// ========================================
-
-function sendPID(topic, elementId) {
-
-    const value = Number(
-
-        document.getElementById(elementId).value
-
-    );
-
-    if (!Number.isFinite(value) || value < 0) {
-
-        alert("Please enter a valid non-negative PID value.");
-
-        return;
-    }
-
-    if (!client.connected) {
-
-        alert("MQTT is disconnected.");
-
-        return;
-    }
-
-    client.publish(topic, String(value));
-
-    console.log(topic, value);
-}
-
-
-// ========================================
-// BUTTON EVENTS
-// ========================================
-
-document.getElementById("setKp").addEventListener(
-    "click",
-    function() {
-
-        sendPID("esp32/motor/kp", "kp");
-
-    }
-);
-
-
-document.getElementById("setKi").addEventListener(
-    "click",
-    function() {
-
-        sendPID("esp32/motor/ki", "ki");
-
-    }
-);
-
-
-document.getElementById("setKd").addEventListener(
-    "click",
-    function() {
-
-        sendPID("esp32/motor/kd", "kd");
-
-    }
-);
-
-</script>
+    </script>
 
 </body>
 
