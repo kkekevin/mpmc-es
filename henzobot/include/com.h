@@ -5,6 +5,8 @@
 #include "motor.h"
 #include "certs.h"
 
+bool receivedMsg;
+
 void initWiFi();
 void connectMQTT();
 void subscribeTopics();

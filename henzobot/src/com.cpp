@@ -66,6 +66,7 @@ void callback(char* topic, byte* payload, unsigned int length) {
     Serial.println(Ki);
     myPID.SetTunings(Kp, Ki, Kd);
   }
+  receivedMsg = true;
 }
 
 void publishTelemetry(const uint16_t interval) {
