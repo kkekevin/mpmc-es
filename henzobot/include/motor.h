@@ -7,6 +7,7 @@
 
 constexpr uint8_t ENCODER_PIN = 32;
 constexpr uint8_t MOTOR_DC_PIN = 25;
+constexpr uint8_t MOTOR_DC1_PIN = 26;
 constexpr uint8_t HBRIDGE_ENABLE_PIN = 27;
 constexpr uint16_t MAX_PULSES_PER_INTERVAL = 43;
 constexpr double SETPOINT_DEADBAND = 5.0;
@@ -25,5 +26,6 @@ extern portMUX_TYPE timerMux;
 
 uint16_t getRPM (const uint16_t interval);
 void updateMotorControl();
+void balanceMotorControl(uint8_t value);
 
 #endif

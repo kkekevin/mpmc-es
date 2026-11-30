@@ -30,3 +30,7 @@ void updateMotorControl() {
   }
 }
 
+void balanceMotorControl(uint8_t value) {
+  analogWrite(MOTOR_DC_PIN, value * 1.3);
+  analogWrite(MOTOR_DC1_PIN, value);
+}
